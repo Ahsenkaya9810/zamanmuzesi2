@@ -1,0 +1,2 @@
+Arkadaşının hazırladığı model buraya muze.glb adıyla konacak.
+Ayrıntılar: MODEL-REHBERI.md
