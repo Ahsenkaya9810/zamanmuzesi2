@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>İstanbul Zaman Müzesi · Beykoz Kundura</title>
+  <meta name="description" content="İstanbul'un katmanlı zamanını mekân, insan ve su üzerinden okuyan deneyimsel müze. Rampalar boyunca 3B tur, sergi ve etkinlik takvimi, online bilet." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <!-- yükleme ekranı -->
+  <div id="loader">
+    <div class="loader-inner">
+      <svg class="logo-arch" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 54V24a26 26 0 0 1 52 0v30M20 54V28a12 12 0 0 1 24 0v26M32 2v14" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+      <p class="loader-kicker">Beykoz Kundura</p>
+      <h1>İstanbul<br><em>Zaman</em> Müzesi</h1>
+      <div class="loader-bar"><span id="loaderFill"></span></div>
+      <p class="loader-note" id="loaderNote">Mekân kuruluyor — kemerler, makaslar, rampalar…</p>
+    </div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#tur" aria-label="Ana sayfa">
+      <svg class="logo-arch" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 54V24a26 26 0 0 1 52 0v30M20 54V28a12 12 0 0 1 24 0v26M32 2v14" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+      <span><b>İstanbul Zaman Müzesi</b><small>Beykoz Kundura</small></span>
+    </a>
+    <nav class="links" id="links">
+      <a href="#tur">3B Tur</a>
+      <a href="#renderler">Renderlar</a>
+      <a href="#sergiler">Sergiler</a>
+      <a href="#takvim">Takvim</a>
+      <a href="#plan">Mekân</a>
+      <a href="#ziyaret">Ziyaret</a>
+      <a href="#kimlik">Kimlik</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#bilet">Bilet Al</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Menü"><span></span><span></span></button>
+  </header>
+
+  <!-- ===================== 3B RAMPA TURU ===================== -->
+  <section id="tur" class="tour">
+    <div class="stage" id="stage">
+      <canvas id="gl"></canvas>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <!-- açılış başlığı -->
+      <div class="hero" id="hero">
+        <p class="kicker">Beykoz Kundura · İç Mimarlık Bitirme Projesi</p>
+        <h1 class="hero-title"><span>İstanbul</span><em>Zaman</em><span>Müzesi</span></h1>
+        <p class="hero-sub">İstanbul'un katmanlı zamanını mekân, insan ve su üzerinden okuyan deneyimsel bir müze.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#bilet">Bilet Al</a>
+          <button class="btn btn-ghost" id="startTour">Turu Başlat ↓</button>
+        </div>
+        <div class="scroll-hint"><span class="mouse"><i></i></span>Kaydırın — rampalar boyunca içeri girelim</div>
+      </div>
+
+      <!-- bölüm kartı -->
+      <aside class="card" id="card" aria-live="polite">
+        <div class="card-top"><span class="card-no" id="cardNo">01</span><span class="card-kicker" id="cardKicker"></span></div>
+        <h2 id="cardTitle"></h2>
+        <p id="cardText"></p>
+        <dl class="chips" id="cardChips"></dl>
+      </aside>
+
+      <!-- etiketler -->
+      <div class="hotspots" id="hotspots"></div>
+
+      <!-- HUD -->
+      <div class="hud">
+        <div class="minimap" id="minimap" title="Zemin kat planı — konumunuz">
+          <div class="mm-inner" id="mmInner">
+            <img src="assets/img/plan.png" alt="Zemin kat planı" />
+            <div class="mm-cone" id="mmCone"></div>
+            <div class="mm-dot" id="mmDot"></div>
+          </div>
+          <span class="mm-label">ZEMİN KAT PLANI</span>
+        </div>
+        <div class="modes" id="modes" role="radiogroup" aria-label="Günün saati">
+          <button data-mode="sabah" role="radio" aria-checked="false" title="Sabah"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Sabah</span></button>
+          <button data-mode="aksam" role="radio" aria-checked="true" title="Akşam"><svg viewBox="0 0 24 24"><path d="M3 17h18M6 13.5a6 6 0 0 1 12 0M12 4v2.5M4.6 7.2l1.6 1.6M19.4 7.2l-1.6 1.6M7 20.5h10"/></svg><span>Akşam</span></button>
+          <button data-mode="gece" role="radio" aria-checked="false" title="Gece"><svg viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg><span>Gece</span></button>
+        </div>
+        <div class="alti" id="alti">
+          <span class="alti-k">KOT</span><b id="altiV">±0.00</b>
+          <span class="alti-s" id="altiS"></span>
+        </div>
+        <ol class="rail" id="rail"></ol>
+        <div class="progress"><span id="progFill"></span></div>
+        <button class="sound" id="soundBtn" aria-pressed="false" title="Ortam sesi (Boğaz)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/><path class="w1" d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="w2" d="M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Ses</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RENDER GALERİSİ ===================== -->
+  <section id="renderler" class="section dark renders">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">Gerçek Zamanlı Görselleştirme</p>
+        <h2>Render <em>Galerisi</em></h2>
+        <p class="lead lead-l">Görüntüler bu sayfadaki 3B sahneden, ziyaretinizin ardından tarayıcınızda yüksek çözünürlükte üretilir. Bir görsele tıklayın: büyütün ya da turda o noktaya gidin.</p>
+      </header>
+      <div class="r-grid" id="rGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== SERGİLER ===================== -->
+  <section id="sergiler" class="section paper">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">Değişen Sergi Alanı · 275 m²</p>
+        <h2>Her ay bir uygarlık,<br><em>İstanbul'un zaman topografyasında</em> yeniden hayat buluyor.</h2>
+      </header>
+      <div class="ex-grid" id="exGrid"></div>
+
+      <div class="cycle reveal">
+        <h3>Değişen Sergi Döngüsü <small>Sonraki dönem</small></h3>
+        <ol class="cycle-line" id="cycle"></ol>
+      </div>
+
+      <div class="routes">
+        <header class="sec-head reveal"><p class="kicker">Kalıcı Sergi</p><h2>Zaman <em>Rotaları</em></h2></header>
+        <div class="route-grid">
+          <article class="route reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34h32l3-20-10 8-9-12-9 12-10-8z M8 40h32" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <h3>İktidar Rotası</h3><p>Yönetim, güç ilişkileri ve dönüşüm izleri.</p>
+          </article>
+          <article class="route reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="32" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 38c0-8 4-12 10-12s10 4 10 12M22 38c0-8 4-12 10-12s10 4 10 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <h3>Gündelik Hayat Rotası</h3><p>İstanbul'un gündelik yaşamı, üretim, mahalle ve kültür.</p>
+          </article>
+          <article class="route reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 18c5-4 9-4 14 0s9 4 14 0 9-4 12 0M4 28c5-4 9-4 14 0s9 4 14 0 9-4 12 0M4 38c5-4 9-4 14 0s9 4 14 0 9-4 12 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <h3>Su Rotası</h3><p>Kentin suyla kurduğu ilişki, ulaşım, ticaret ve yaşam.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAKVİM ===================== -->
+  <section id="takvim" class="section dark">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">Sergi ve Etkinlik Takvimi · Mart — Haziran 2026</p>
+        <h2>Sergiler, atölyeler,<br><em>söyleşiler ve film gösterimleri</em></h2>
+      </header>
+      <div class="tabs" id="monthTabs" role="tablist"></div>
+      <div class="events" id="events"></div>
+
+      <div class="workshops">
+        <h3 class="reveal">Öne Çıkan <em>Etkinlikler</em></h3>
+        <div class="ws-grid">
+          <article class="ws reveal"><img src="assets/img/w_mozaik.jpg" alt="Mozaik atölyesi" loading="lazy"><div><h4>Mozaik Atölyesi</h4><p>Antik desenlerden ilhamla mozaik üretimi.</p></div></article>
+          <article class="ws reveal"><img src="assets/img/w_maket.jpg" alt="Maket atölyesi" loading="lazy"><div><h4>Maket Atölyesi</h4><p>Tarihî yapılardan mekân maketi tasarımı.</p></div></article>
+          <article class="ws reveal"><img src="assets/img/w_seramik.jpg" alt="Seramik atölyesi" loading="lazy"><div><h4>Seramik Atölyesi</h4><p>İlk yerleşimlerden ilhamla seramik form tasarımı.</p></div></article>
+          <article class="ws reveal"><img src="assets/img/w_soylesi.jpg" alt="Söyleşi serisi" loading="lazy"><div><h4>Söyleşi Serisi</h4><p>Arkeoloji, mimarlık ve kültür mirası üzerine uzman buluşmaları.</p></div></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MEKÂN / PLAN ===================== -->
+  <section id="plan" class="section paper">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">Zemin Kat Planı · ±0.00</p>
+        <h2>Mekânı <em>keşfedin</em></h2>
+        <p class="lead">Plandaki noktalara dokunun: alan, zemin malzemesi ve 3B turda o mekâna gitme bağlantısı.</p>
+      </header>
+      <div class="plan-box reveal">
+        <div class="plan-view" id="planView">
+          <img src="assets/img/plan.png" alt="İstanbul Zaman Müzesi zemin kat planı" />
+          <div id="planPins"></div>
+        </div>
+        <aside class="plan-info" id="planInfo">
+          <p class="kicker">Mekân</p>
+          <h3 id="piName">Bir mekân seçin</h3>
+          <dl class="pi-list"><div><dt>Alan</dt><dd id="piArea">—</dd></div><div><dt>Zemin</dt><dd id="piFloor">—</dd></div><div><dt>Kot</dt><dd id="piLevel">±0.00</dd></div></dl>
+          <p id="piText" class="pi-text">Program; sergileme, eğitim, idari ve servis birimlerini tarihî fabrika kabuğu içinde “kutu içinde kutu” yaklaşımıyla bir araya getirir.</p>
+          <button class="btn btn-primary" id="piGo" hidden>3B turda bu mekâna git →</button>
+        </aside>
+      </div>
+      <div class="stats reveal">
+        <div><b data-count="1257">0</b><span>m² toplam zemin kat</span></div>
+        <div><b data-count="275">0</b><span>m² değişen sergi</span></div>
+        <div><b data-count="18.30" data-dec="2">0</b><span>m topografya maketi</span></div>
+        <div><b data-count="8" data-dec="2" data-pre="+">0</b><span>seyir galerisi kotu</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ZİYARET ===================== -->
+  <section id="ziyaret" class="section visit">
+    <div class="visit-img" style="background-image:url(assets/img/hall.jpg)"></div>
+    <div class="wrap visit-grid">
+      <div class="reveal">
+        <p class="kicker">Planla, Keşfet, Deneyimle</p>
+        <h2>Ziyaret <em>Bilgileri</em></h2>
+        <ul class="info-list">
+          <li><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg></span><div><b>Ziyaret Günleri</b>Salı – Pazar · 10.00 – 18.00<small>Pazartesi kapalı</small></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span><div><b>Son Giriş</b>17.00</div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 8.5V6h17v2.5a2.5 2.5 0 0 0 0 5V18h-17v-4.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg></span><div><b>Bilet</b>Tam · Öğrenci · İndirimli<small>Online biletle sırasız giriş</small></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="4.5" r="1.6"/><path d="M11 7.5v6h5l2.5 5M11 10.5h5"/><path d="M8.5 11a5.5 5.5 0 1 0 6.8 7"/></svg></span><div><b>Erişilebilirlik</b>Tüm sergi ve etkinlik alanları erişilebilir tasarlanmıştır; rampalar %6,6'yı aşmaz, panoramik asansör asma kata çıkar.</div></li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <p class="kicker">Beykoz, Kundura Cad. No:1, İstanbul</p>
+        <h2><em>Ulaşım</em></h2>
+        <ul class="info-list">
+          <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 15l1.5 4h13L20 15z"/><path d="M6 15V10h12v5M9 10V7h6v3M12 4v3"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/></svg></span><div><b>Deniz Ulaşımı</b>Beşiktaş – Beykoz İskelesi (≈ 25 dk)<small>Müzenin kendi iskelesi kafeye açılır</small></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="15" rx="2"/><path d="M4.5 12h15M8 18.5V21M16 18.5V21"/><circle cx="8" cy="15.3" r=".8"/><circle cx="16" cy="15.3" r=".8"/></svg></span><div><b>Otobüs</b>15BK / 15F / 15C · Beykoz Kundura Durağı</div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24"><path d="M3.5 15.5v-3l2-5h13l2 5v3z"/><path d="M3.5 15.5V18h3v-2.5M17.5 15.5V18h3v-2.5M5.5 12.5h13"/></svg></span><div><b>Özel Araç</b>Otopark alanı mevcuttur.</div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5l8.5 7 8.5-7"/></svg></span><div><b>İletişim</b>www.istanbulzamanmuzesi.org<small>info@istanbulzamanmuzesi.org · @istanbulzamanmuzesi</small></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BİLET ===================== -->
+  <section id="bilet" class="section paper ticket-sec">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <p class="kicker">Online Bilet</p>
+        <h2>Zamanda bir <em>yer ayırtın</em></h2>
+      </header>
+      <div class="tk" id="tk">
+        <ol class="tk-steps" id="tkSteps">
+          <li class="on"><span>1</span>Tarih &amp; Saat</li><li><span>2</span>Biletler</li><li><span>3</span>Bilgiler</li><li><span>4</span>E-Bilet</li>
+        </ol>
+        <div class="tk-body">
+          <div class="tk-main">
+            <!-- 1 -->
+            <div class="tk-pane on" data-step="1">
+              <div class="cal">
+                <div class="cal-head"><button class="cal-nav" id="calPrev" aria-label="Önceki ay">‹</button><b id="calTitle"></b><button class="cal-nav" id="calNext" aria-label="Sonraki ay">›</button></div>
+                <div class="cal-dow"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+                <div class="cal-grid" id="calGrid"></div>
+                <p class="cal-note">Pazartesi günleri müze kapalıdır.</p>
+              </div>
+              <div class="slots-wrap">
+                <h4 id="slotTitle">Önce bir gün seçin</h4>
+                <p class="slot-ex" id="slotEx"></p>
+                <div class="slots" id="slots"></div>
+              </div>
+            </div>
+            <!-- 2 -->
+            <div class="tk-pane" data-step="2">
+              <div class="types" id="types"></div>
+              <h4 class="addon-h">Atölye ekle <small>(isteğe bağlı · kişi başı)</small></h4>
+              <div class="addons" id="addons"></div>
+              <label class="check"><input type="checkbox" id="muzekart"> <span>Müzekart / basın kartı ile giriş yapacağım (tam bilet ücretsiz)</span></label>
+            </div>
+            <!-- 3 -->
+            <div class="tk-pane" data-step="3">
+              <form id="tkForm" class="form" novalidate>
+                <label><span>Ad Soyad</span><input name="name" required autocomplete="name" placeholder="Adınız Soyadınız"></label>
+                <label><span>E-posta</span><input name="email" type="email" required autocomplete="email" placeholder="ornek@eposta.com"></label>
+                <label><span>Telefon <small>(isteğe bağlı)</small></span><input name="phone" type="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></label>
+                <label class="check"><input type="checkbox" name="kvkk" required> <span>Kişisel verilerin işlenmesine ilişkin aydınlatma metnini okudum.</span></label>
+                <p class="demo-note">Bu bir bitirme projesi prototipidir: ödeme simüle edilir, hiçbir kart bilgisi istenmez ve veriler yalnızca tarayıcınızda kalır.</p>
+              </form>
+            </div>
+            <!-- 4 -->
+            <div class="tk-pane" data-step="4">
+              <div class="eticket" id="eticket"></div>
+              <div class="et-actions"><button class="btn btn-ghost-dark" id="printTk">Yazdır / PDF</button><button class="btn btn-ghost-dark" id="newTk">Yeni bilet</button></div>
+            </div>
+          </div>
+          <aside class="tk-sum" id="tkSum">
+            <h4>Özet</h4>
+            <div id="sumBody" class="sum-body"><p class="muted">Tarih seçilmedi.</p></div>
+            <div class="sum-total"><span>Toplam</span><b id="sumTotal">0 ₺</b></div>
+            <button class="btn btn-primary btn-block" id="tkNext" disabled>Devam</button>
+            <button class="btn-link" id="tkBack" hidden>← Geri</button>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== KİMLİK ===================== -->
+  <section id="kimlik" class="section dark">
+    <div class="wrap">
+      <header class="sec-head reveal"><p class="kicker">Basılı Materyaller</p><h2>Görsel <em>Kimlik</em></h2></header>
+      <div class="gallery">
+        <button class="g-item reveal" data-full="assets/img/poster.jpg"><img src="assets/img/poster.jpg" alt="Sergi ve etkinlik takvimi afişi" loading="lazy"><span>Afiş · Sergi ve Etkinlik Takvimi</span></button>
+        <button class="g-item g-wide reveal" data-full="assets/img/brochure.jpg"><img src="assets/img/brochure.jpg" alt="Katlamalı broşür" loading="lazy"><span>Katlamalı Broşür</span></button>
+        <button class="g-item reveal" data-full="assets/img/info.jpg"><img src="assets/img/info.jpg" alt="Ziyaret bilgileri afişi" loading="lazy"><span>Afiş · Ziyaret Bilgileri</span></button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div class="brand foot-brand">
+        <svg class="logo-arch" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 54V24a26 26 0 0 1 52 0v30M20 54V28a12 12 0 0 1 24 0v26M32 2v14" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+        <span><b>İstanbul Zaman Müzesi</b><small>Beykoz Kundura</small></span>
+      </div>
+      <p>Beykoz, Kundura Cad. No:1, İstanbul<br>Salı – Pazar 10.00 – 18.00</p>
+      <p class="muted">İç Mimarlık Bitirme Projesi<br>3B mekân, zemin kat planı ölçüleriyle modellenmiştir.</p>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden><button aria-label="Kapat">×</button><img alt=""></div>
+
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
